@@ -41,7 +41,9 @@ describe("EventService", () => {
 
     const result = await eventService.getAllEvents();
 
-    expect(api.get).toHaveBeenCalledWith("/events");
+    expect(api.get).toHaveBeenCalledWith("/events", {
+      timeout: 180000,
+    });
     expect(result).toEqual(events);
   });
 

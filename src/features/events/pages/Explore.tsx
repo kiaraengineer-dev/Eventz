@@ -1,19 +1,10 @@
 import Footer from "../../../shared/components/layout/Footer";
 import EventCard from "../components/EventCard";
+import EventsLoadState from "../components/EventsLoadState";
 import { useEvents } from "../../../shared/components/context/EventContext";
 
 export default function Explore() {
-  const { events, loading } = useEvents();
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <p className="flex items-center justify-center h-screen text-xl font-semibold">
-          Carregando eventos...
-        </p>
-      </div>
-    );
-  }
+  const { events, loading, error, loadEvents } = useEvents();
 
   
   const eventsByCategory = events.reduce(
@@ -46,7 +37,9 @@ export default function Explore() {
         </div>
 
         
-        {events.length === 0 ? (
+        {loading || error ? (
+          <EventsLoadState loading={loading} onRetry={loadEvents} />
+        ) : events.length === 0 ? (
           <p className="text-gray-500">Nenhum evento encontrado.</p>
         ) : (
           <div className="space-y-16">
