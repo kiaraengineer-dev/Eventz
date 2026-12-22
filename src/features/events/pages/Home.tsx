@@ -5,11 +5,12 @@ import Footer from "../../../shared/components/layout/Footer";
 import SearchBar from "../../../shared/components/ui/SearchBar";
 import CategoryFilter from "../components/CategoryFilter";
 import EventCard from "../components/EventCard";
+import EventsLoadState from "../components/EventsLoadState";
 import CollectionSection from "../components/CollectionsSection";
 import CarrosselCard from "../components/CarrosselCard";
 
 export default function Home() {
-  const { events, loading } = useEvents();
+  const { events, loading, error, loadEvents } = useEvents();
   const [activeCategory, setActiveCategory] = useState("Todos");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCity, setSelectedCity] = useState("Qualquer lugar");
@@ -33,14 +34,6 @@ export default function Home() {
 
     return matchesCategory && matchesSearch && matchesCity;
   });
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center h-screen text-xl font-semibold">
-        Carregando eventos...
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -82,7 +75,9 @@ export default function Home() {
       <section className="max-w-7xl mx-auto px-6 py-12">
         <h2 className="text-3xl font-bold mb-8 ">Eventos em destaque</h2>
 
-        {featuredEvents.length === 0 ? (
+        {loading || error ? (
+          <EventsLoadState loading={loading} onRetry={loadEvents} />
+        ) : featuredEvents.length === 0 ? (
           <p className="text-gray-500">Nenhum evento encontrado.</p>
         ) : (
           <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">

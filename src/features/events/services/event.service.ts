@@ -5,9 +5,14 @@ import type {
   UpdateEventRequest,
 } from "../types/event.types";
 
+// Cobre o tempo que a API leva para iniciar após ficar sem acessos.
+const LOAD_EVENTS_TIMEOUT = 180000;
+
 class EventService {
   async getAllEvents(): Promise<EventType[]> {
-    const response = await api.get("/events");
+    const response = await api.get("/events", {
+      timeout: LOAD_EVENTS_TIMEOUT,
+    });
     return response.data;
   }
 

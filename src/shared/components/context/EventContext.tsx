@@ -9,6 +9,7 @@ import type {
 interface EventContextType {
   events: EventType[];
   loading: boolean;
+  error: boolean;
   loadEvents: () => Promise<void>;
   createEvent: (event: CreateEventRequest) => Promise<EventType>;
   updateEvent: (id: number, event: EventType) => Promise<EventType>;
@@ -20,13 +21,18 @@ const EventContext = createContext<EventContextType | undefined>(undefined);
 export function EventProvider({ children }: { children: React.ReactNode }) {
   const [events, setEvents] = useState<EventType[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   const loadEvents = async () => {
+    setLoading(true);
+    setError(false);
+
     try {
       const data = await eventService.getAllEvents();
       setEvents(data);
     } catch (error) {
       console.error("Erro ao carregar eventos:", error);
+      setError(true);
     } finally {
       setLoading(false);
     }
@@ -72,6 +78,7 @@ export function EventProvider({ children }: { children: React.ReactNode }) {
       value={{
         events,
         loading,
+        error,
         loadEvents,
         createEvent,
         updateEvent,
